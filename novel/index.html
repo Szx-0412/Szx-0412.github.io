@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>囚于永夜 · 在线阅读</title>
+<style>
+:root{--bg:#f4f1e9;--paper:#fffdf7;--ink:#38352f;--muted:#8b8579;--line:#e9e3d8;--accent:#8b7654;--accent2:#c3a779;--shadow:0 12px 40px #51442a12;--reader-size:18px;--reader-leading:2.05;--reader-width:760px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-serif,"Noto Serif SC","Songti SC","STSong",serif;transition:background .2s,color .2s}
+body.dark{--bg:#171918;--paper:#202321;--ink:#dedbd2;--muted:#999b92;--line:#353a36;--accent:#c5a77b;--accent2:#8d7655;--shadow:0 12px 40px #0005}
+body.green{--bg:#e8eee2;--paper:#f3f7ed;--ink:#394438;--muted:#7d8979;--line:#d8e1d1;--accent:#718568;--accent2:#a5b59a}
+button,input{font:inherit}button{cursor:pointer}
+.topbar{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1200px)/2));border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:10}
+.brand{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;letter-spacing:.18em;color:var(--muted)}.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn,.small-btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:8px 11px;font-size:13px}.icon-btn:hover,.small-btn:hover{border-color:var(--accent);color:var(--accent)}
+.progress-track{height:2px;background:var(--line);position:fixed;top:62px;left:0;right:0;z-index:11}.progress-fill{height:100%;width:0;background:var(--accent2)}
+.shell{max-width:1200px;margin:0 auto;padding:44px 24px 90px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:44px}
+.sidebar{position:sticky;top:96px;height:calc(100vh - 120px);display:flex;flex-direction:column;min-height:300px}
+.book-card{padding:21px 18px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-bottom:18px}
+.book-kicker{font:11px ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;color:var(--accent);text-transform:uppercase}.book-title{font-size:23px;line-height:1.45;margin:12px 0 7px;font-weight:600}.book-author{font-size:13px;color:var(--muted)}
+.book-stats{display:flex;gap:14px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font:11px ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+.toc-head{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 10px;font:12px ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;color:var(--muted)}
+.toc{overflow:auto;flex:1;padding:3px 4px 12px 0}.toc button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);padding:9px 10px;border-radius:7px;font-size:13px;line-height:1.45}.toc button:hover{background:var(--line);color:var(--ink)}.toc button.active{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);font-weight:600}
+.reader-wrap{min-width:0}.reader-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.tool-group{display:flex;align-items:center;gap:7px}.tool-label{font:11px ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-right:2px}
+.searchbox{display:flex;gap:6px;max-width:260px;flex:1}.searchbox input{width:100%;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--ink);font-size:13px;outline:none}.searchbox input:focus{border-color:var(--accent)}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:64px clamp(24px,7vw,86px) 90px;min-height:75vh}
+.chapter-top{text-align:center;margin:0 auto 48px;max-width:var(--reader-width)}.chapter-eyebrow{font:11px ui-sans-serif,system-ui,sans-serif;letter-spacing:.22em;color:var(--accent);margin-bottom:15px}.chapter-title{font-size:25px;font-weight:500;line-height:1.5;margin:0}.chapter-rule{width:38px;height:1px;background:var(--accent2);margin:22px auto 0}
+.prose{max-width:var(--reader-width);margin:0 auto;font-size:var(--reader-size);line-height:var(--reader-leading);letter-spacing:.035em;overflow-wrap:anywhere}.prose p{margin:0 0 1.05em;text-indent:2em;white-space:pre-wrap}.prose p.blank{height:1.2em;margin:0}.prose p.meta{text-indent:0;color:var(--muted);font-size:.88em;text-align:center}.prose mark{background:#e8d6a9;color:#3b3326;border-radius:2px;padding:0 2px}
+.chapter-nav{display:flex;justify-content:space-between;gap:12px;margin-top:54px;padding-top:22px;border-top:1px solid var(--line)}.chapter-nav button{background:transparent;border:1px solid var(--line);border-radius:8px;padding:11px 15px;color:var(--ink);font-size:13px}.chapter-nav button:disabled{opacity:.3;cursor:not-allowed}
+.status{color:var(--muted);font:11px ui-sans-serif,system-ui,sans-serif;text-align:center;margin-top:22px}
+.loading,.error{max-width:680px;margin:90px auto;text-align:center;color:var(--muted);line-height:1.8}.error{color:#b66}
+.settings-pop{position:fixed;right:22px;top:74px;z-index:20;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;padding:18px;width:260px;display:none}.settings-pop.open{display:block}.setting{display:flex;justify-content:space-between;align-items:center;margin:12px 0;font:13px ui-sans-serif,system-ui,sans-serif;color:var(--muted)}.setting input{width:115px;accent-color:var(--accent)}
+.search-result{font-size:13px;color:var(--muted);margin:8px 2px;max-height:180px;overflow:auto}.search-result button{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--accent);padding:7px 0}
+@media(max-width:850px){.shell{grid-template-columns:1fr;gap:18px;padding:24px 14px 60px}.sidebar{position:static;height:auto}.book-card{margin-bottom:12px}.toc-head{margin-top:12px}.toc{display:flex;gap:4px;max-height:112px;overflow:auto}.toc button{width:auto;min-width:110px;flex-shrink:0;border:1px solid var(--line)}.paper{padding:42px 24px 60px;min-height:65vh}.reader-tools{margin-bottom:12px}.topbar{padding:0 16px}}
+@media(max-width:480px){.brand{font-size:11px}.topbar{height:56px}.progress-track{top:56px}.paper{padding:34px 18px 48px}.chapter-title{font-size:22px}.reader-tools{align-items:flex-start}.tool-group{flex-wrap:wrap}.searchbox{max-width:none;flex-basis:100%;order:3}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">QUIET READING · ONLINE LIBRARY</div><div class="top-actions"><button class="icon-btn" id="themeBtn" title="切换阅读主题">◐ 主题</button><button class="icon-btn" id="settingsBtn">Aa 设置</button></div></header>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<div class="settings-pop" id="settings">
+ <div class="setting"><span>字体大小</span><input id="fontSize" type="range" min="15" max="25" value="18"></div>
+ <div class="setting"><span>行间距</span><input id="lineHeight" type="range" min="16" max="26" value="20"></div>
+ <div class="setting"><span>阅读宽度</span><input id="readerWidth" type="range" min="560" max="900" value="760"></div>
+ <div class="setting"><span>主题</span><select id="themeSelect"><option value="light">纸张</option><option value="green">护眼</option><option value="dark">深色</option></select></div>
+</div>
+<main class="shell" id="app">
+<aside class="sidebar">
+ <section class="book-card"><div class="book-kicker">Now Reading</div><div class="book-title" id="bookTitle">正在载入…</div><div class="book-author" id="bookAuthor">请稍候</div><div class="book-stats"><span id="chapterCount">— 章</span><span id="wordCount">— 字</span></div></section>
+ <div class="toc-head"><span>目录 · CONTENTS</span><span id="tocCount"></span></div>
+ <nav class="toc" id="toc"></nav>
+</aside>
+<section class="reader-wrap">
+ <div class="reader-tools">
+  <div class="tool-group"><span class="tool-label">阅读</span><button class="small-btn" id="prevTop">上一章</button><button class="small-btn" id="nextTop">下一章</button></div>
+  <div class="searchbox"><input id="searchInput" type="search" placeholder="搜索正文关键词…"><button class="small-btn" id="searchBtn">搜索</button></div>
+ </div>
+ <div class="search-result" id="searchResult"></div>
+ <article class="paper" id="paper"><div class="loading">正在从书库载入《囚于永夜》…</div></article>
+ <div class="status" id="status">阅读进度将自动保存在当前浏览器</div>
+</section>
+</main>
+<script>
+(() => {
+ const TXT = './囚于永夜.txt';
+ const $ = id => document.getElementById(id);
+ let chapters=[], current=0, rawText='', paragraphs=[];
+ const storageKey='quiet-reader-novel-progress-v1';
+ function applyTheme(v){document.body.classList.remove('dark','green');if(v==='dark')document.body.classList.add('dark');if(v==='green')document.body.classList.add('green');$('themeSelect').value=v;localStorage.setItem('quiet-reader-theme',v)}
+ function setProgress(){const pct=document.documentElement.scrollHeight-innerHeight>0?scrollY/(document.documentElement.scrollHeight-innerHeight)*100:0;$('progressFill').style.width=Math.max(0,Math.min(100,pct))+'%'}
+ function parseText(text){
+  rawText=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  paragraphs=rawText.split('\n');
+  const re=/^\s*第[零〇一二三四五六七八九十百千万两\d]+章(?:\s*.*)?$/;
+  chapters=[];
+  paragraphs.forEach((line,i)=>{if(re.test(line.trim()))chapters.push({title:line.trim(),start:i})});
+  if(!chapters.length)chapters=[{title:'全文',start:0}];
+  chapters.forEach((c,i)=>c.end=i+1<chapters.length?chapters[i+1].start:paragraphs.length);
+  $('bookTitle').textContent=(paragraphs.find(x=>x.trim())||'在线阅读').trim().replace(/^《|》$/g,'');
+  const author=paragraphs.find(x=>/作者[:：]/.test(x));$('bookAuthor').textContent=author?author.trim():'TXT 在线阅读';
+  $('chapterCount').textContent=chapters.length+' 章';
+  $('wordCount').textContent=rawText.replace(/\s/g,'').length.toLocaleString()+' 字';
+  $('tocCount').textContent=chapters.length;
+  renderToc();
+  const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+  const target=Number.isInteger(saved.chapter)?saved.chapter:0;
+  renderChapter(Math.min(Math.max(target,0),chapters.length-1),false);
+  if(saved.scroll>0)setTimeout(()=>{window.scrollTo(0,saved.scroll)},100);
+ }
+ function renderToc(){ $('toc').innerHTML=''; chapters.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.title;b.className=i===current?'active':'';b.addEventListener('click',()=>renderChapter(i,true));$('toc').appendChild(b)})}
+ function renderChapter(index,scroll){
+  current=index;const c=chapters[index];const lines=paragraphs.slice(c.start,c.end);
+  const title=c.title;const article=$('paper');article.innerHTML='';
+  const head=document.createElement('div');head.className='chapter-top';head.innerHTML='<div class="chapter-eyebrow">CHAPTER '+String(index+1).padStart(2,'0')+'</div><h1 class="chapter-title"></h1><div class="chapter-rule"></div>';head.querySelector('h1').textContent=title;article.appendChild(head);
+  const body=document.createElement('div');body.className='prose';
+  lines.forEach((line,j)=>{const p=document.createElement('p');if(!line.trim()){p.className='blank';p.innerHTML='&nbsp;'}else{p.textContent=line.trim();if(index===0&&j<8)p.className='meta'}body.appendChild(p)});
+  article.appendChild(body);
+  const nav=document.createElement('div');nav.className='chapter-nav';const prev=document.createElement('button'),next=document.createElement('button');prev.textContent='← 上一章';next.textContent='下一章 →';prev.disabled=index===0;next.disabled=index===chapters.length-1;prev.onclick=()=>renderChapter(current-1,true);next.onclick=()=>renderChapter(current+1,true);nav.append(prev,next);article.appendChild(nav);
+  [...$('toc').children].forEach((b,i)=>b.classList.toggle('active',i===index));
+  $('prevTop').disabled=index===0;$('nextTop').disabled=index===chapters.length-1;
+  $('status').textContent='正在阅读：'+title+' · '+(index+1)+' / '+chapters.length;
+  localStorage.setItem(storageKey,JSON.stringify({chapter:index,scroll:scroll?0:window.scrollY}));
+  if(scroll)window.scrollTo({top:0,behavior:'smooth'});
+ }
+ function savePosition(){localStorage.setItem(storageKey,JSON.stringify({chapter:current,scroll:window.scrollY}))}
+ $('prevTop').onclick=()=>{if(current>0)renderChapter(current-1,true)};
+ $('nextTop').onclick=()=>{if(current<chapters.length-1)renderChapter(current+1,true)};
+ $('themeBtn').onclick=()=>{const v=document.body.classList.contains('dark')?'light':document.body.classList.contains('green')?'dark':'green';applyTheme(v)};
+ $('settingsBtn').onclick=()=>$('settings').classList.toggle('open');
+ $('fontSize').oninput=e=>document.documentElement.style.setProperty('--reader-size',e.target.value+'px');
+ $('lineHeight').oninput=e=>document.documentElement.style.setProperty('--reader-leading',(e.target.value/10).toFixed(1));
+ $('readerWidth').oninput=e=>document.documentElement.style.setProperty('--reader-width',e.target.value+'px');
+ $('themeSelect').onchange=e=>applyTheme(e.target.value);
+ function search(){const q=$('searchInput').value.trim(),box=$('searchResult');box.innerHTML='';if(!q)return;let hits=[];for(let i=0;i<paragraphs.length&&hits.length<60;i++){const pos=paragraphs[i].indexOf(q);if(pos>=0){let ch=chapters.findIndex(c=>i>=c.start&&i<c.end);hits.push({line:i,ch,text:paragraphs[i].trim().slice(0,100)})}}if(!hits.length){box.textContent='没有找到“'+q+'”';return}const label=document.createElement('div');label.textContent='找到 '+hits.length+(hits.length===60?' 条以上':' 条')+'，点击结果跳转：';box.appendChild(label);hits.forEach(h=>{const b=document.createElement('button');b.textContent=(chapters[h.ch]?.title||'')+'　'+h.text;b.onclick=()=>{renderChapter(h.ch,true);setTimeout(()=>{const ps=[...document.querySelectorAll('.prose p')];const c=chapters[h.ch];const p=ps[h.line-c.start];if(p){p.scrollIntoView({behavior:'smooth',block:'center'});const escaped=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');p.innerHTML=p.textContent.replace(new RegExp(escaped,'g'),m=>'<mark>'+m+'</mark>')}} ,250)};box.appendChild(b)})}
+ $('searchBtn').onclick=search;$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+ window.addEventListener('scroll',()=>{setProgress();savePosition()},{passive:true});
+ applyTheme(localStorage.getItem('quiet-reader-theme')||'light');
+ fetch(TXT).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(buf=>{const bytes=new Uint8Array(buf);let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch(e){text=new TextDecoder('gb18030').decode(bytes);$('status').textContent='检测到非 UTF-8 文本，已尝试使用 GB18030 解码'}parseText(text)}).catch(err=>{$('paper').innerHTML='<div class="error">小说文件加载失败。<br>请确认“囚于永夜.txt”与 index.html 位于同一目录。<br><small>'+err.message+'</small></div>'});
+})();
+</script>
+</body></html>
