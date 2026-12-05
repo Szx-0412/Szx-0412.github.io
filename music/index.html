@@ -71,17 +71,17 @@
     <section class="panel">
       <div class="playlist-head"><h2>播放列表</h2><span id="count">0 首歌曲</span></div>
       <div id="playlist"></div>
-      <p class="hint">把 MP3、OGG 或 WAV 文件上传到仓库的 <code>assets/music/</code> 文件夹，再在 HTML 底部的 <code>tracks</code> 数组中填写文件名和歌名即可。</p>
+      <p class="hint">把 MP3、OGG 或 WAV 文件上传到当前 music 文件夹，再在 HTML 底部的 <code>tracks</code> 数组中填写文件名和歌名即可。</p>
     </section>
   </main>
   <script>
-    // 在这里添加歌曲。音频文件请放在仓库的 assets/music/ 文件夹中。
-    // 示例：{ title: "晴天", artist: "周杰伦", src: "assets/music/qingtian.mp3" }
+    // 在这里添加歌曲。音频文件请放在当前 music 文件夹中。
+    // 示例：{ title: "晴天", artist: "周杰伦", src: "qingtian.mp3" }
     const tracks = [
        {
     title: "他不懂",
     artist: "张杰",
-    src: "music/song1.mp3"
+    src: "song1.mp3"
   }
     ];
 
@@ -180,6 +180,18 @@
       else { audio.currentTime = 0; }
     });
     audio.addEventListener("loadedmetadata", () => { document.getElementById("duration").textContent = fmt(audio.duration); });
+    audio.addEventListener("error", () => {
+      const code = audio.error ? audio.error.code : 0;
+      const messages = {
+        1: "音频加载已取消",
+        2: "网络错误：无法下载音频文件",
+        3: "音频解码失败：文件可能已损坏或格式不受支持",
+        4: "无法播放：音频地址不存在或格式不受支持"
+      };
+      titleEl.textContent = messages[code] || "音频加载失败，请检查文件地址";
+      artistEl.textContent = "请确认 MP3 文件已上传到 music 文件夹";
+      console.error("Audio error:", audio.error, "URL:", audio.currentSrc);
+    });
     audio.addEventListener("timeupdate", () => {
       document.getElementById("currentTime").textContent = fmt(audio.currentTime);
       if (Number.isFinite(audio.duration) && audio.duration > 0) seek.value = audio.currentTime / audio.duration * 1000;
