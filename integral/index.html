@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>不定积分计算器</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--panel2:#18263b;--text:#edf3ff;--muted:#9aabc3;--line:#2a3b54;--accent:#7cafff;--good:#79d6ae;--bad:#ff9b9b}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:36px 18px;background:radial-gradient(ellipse at 50% -20%,#20395d 0,transparent 55%),var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+    .wrap{max-width:850px;margin:auto}
+    header{text-align:center;margin:20px 0 30px}
+    h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px;letter-spacing:1px}
+    header p,.hint{color:var(--muted);line-height:1.7}
+    .card{background:linear-gradient(145deg,#17253a,#111c2d);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,32px);box-shadow:0 18px 60px #0005}
+    label{display:block;font-weight:650;margin-bottom:10px}
+    .inputrow{display:flex;gap:10px}
+    input{min-width:0;flex:1;background:#0b1525;border:1px solid #344a68;border-radius:12px;padding:15px 16px;color:var(--text);font:17px ui-monospace,Consolas,monospace;outline:none}
+    input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7cafff22}
+    button{border:0;border-radius:12px;padding:0 24px;background:var(--accent);color:#071426;font-weight:750;font-size:16px;cursor:pointer}
+    button:hover{filter:brightness(1.1)}button:disabled{opacity:.55;cursor:wait}
+    .hint{font-size:13px;margin:12px 0 0}
+    .examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .examples button{background:#223550;color:#cfe1ff;border:1px solid #3a5273;padding:8px 12px;font-size:13px;font-weight:500}
+    .result{margin-top:22px;padding:20px;background:#0b1525;border:1px solid var(--line);border-radius:14px;display:none}
+    .result.show{display:block}
+    .result h2{font-size:15px;color:var(--muted);font-weight:600;margin:0 0 14px}
+    #answer{font-size:clamp(19px,3vw,25px);line-height:1.8;overflow-x:auto;min-height:40px}
+    #status{font-size:13px;margin-top:12px;color:var(--muted)}
+    #status.error{color:var(--bad)}#status.success{color:var(--good)}
+    .tools{display:flex;justify-content:flex-end;margin-top:12px}
+    .tools button{background:#223550;color:#d9e8ff;border:1px solid #3a5273;padding:9px 13px;font-size:13px}
+    .note{margin:22px 4px 0;color:var(--muted);font-size:13px;line-height:1.8}
+    footer{text-align:center;color:#71829b;font-size:12px;margin:26px 0}
+    @media(max-width:560px){.inputrow{flex-direction:column}.inputrow button{padding:14px}.card{padding:18px}}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js"></script>
+  <script>
+    window.MathJax = {tex:{inlineMath:[['\\(','\\)'],['$','$']]},svg:{fontCache:'global'}};
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>不定积分计算器</h1>
+      <p>输入关于变量 x 的函数，计算它的不定积分。</p>
+    </header>
+
+    <section class="card">
+      <label for="expression">被积函数 f(x)</label>
+      <div class="inputrow">
+        <input id="expression" type="text" value="x^2 * sin(x)" placeholder="例如：x^2 * sin(x)" autocomplete="off" spellcheck="false">
+        <button id="calculate" type="button">计算积分</button>
+      </div>
+      <p class="hint">支持 +、-、*、/、^ 以及 sin、cos、tan、exp、log、sqrt 等常见函数。变量默认为 x。</p>
+      <div class="examples" aria-label="示例表达式">
+        <button type="button" data-expr="x^3">x³</button>
+        <button type="button" data-expr="sin(x)">sin(x)</button>
+        <button type="button" data-expr="1/(1+x^2)">1/(1+x²)</button>
+        <button type="button" data-expr="exp(2*x)">e^(2x)</button>
+        <button type="button" data-expr="x*log(x)">x·ln(x)</button>
+        <button type="button" data-expr="sqrt(1-x^2)">√(1−x²)</button>
+      </div>
+
+      <div class="result" id="result" aria-live="polite">
+        <h2>积分结果</h2>
+        <div id="answer"></div>
+        <div id="status"></div>
+        <div class="tools"><button id="copy" type="button">复制结果</button></div>
+      </div>
+    </section>
+
+    <p class="note">说明：本页面使用符号计算引擎进行解析积分，并自动补上积分常数 C。符号积分并非对所有函数都有初等函数形式；若无法求出结果，可能需要特殊函数或数值方法。计算需要联网加载计算库。</p>
+    <footer>Symbolic Indefinite Integral · Powered by Nerdamer</footer>
+  </main>
+
+  <script>
+    const input = document.getElementById('expression');
+    const resultBox = document.getElementById('result');
+    const answer = document.getElementById('answer');
+    const status = document.getElementById('status');
+    const calculateButton = document.getElementById('calculate');
+    let plainResult = '';
+
+    function showStatus(message, type) {
+      status.textContent = message;
+      status.className = type || '';
+    }
+
+    async function calculate() {
+      const expression = input.value.trim();
+      resultBox.classList.add('show');
+      answer.textContent = '';
+      if (!expression) {
+        showStatus('请先输入一个函数表达式。', 'error');
+        return;
+      }
+      if (typeof nerdamer === 'undefined') {
+        showStatus('计算库加载失败。请检查网络连接后刷新页面。', 'error');
+        return;
+      }
+
+      calculateButton.disabled = true;
+      calculateButton.textContent = '计算中…';
+      try {
+        const parsed = nerdamer(expression);
+        const integrated = nerdamer.integrate(parsed, 'x');
+        const latex = integrated.toTeX();
+        plainResult = integrated.toString() + ' + C';
+        answer.innerHTML = '\\(' + latex + ' + C\\)';
+        showStatus('计算完成。注意：结果可能与其他等价形式不同。', 'success');
+        if (window.MathJax && MathJax.typesetPromise) {
+          await MathJax.typesetPromise([answer]);
+        }
+      } catch (error) {
+        plainResult = '';
+        showStatus('无法计算该表达式：' + (error.message || String(error)), 'error');
+      } finally {
+        calculateButton.disabled = false;
+        calculateButton.textContent = '计算积分';
+      }
+    }
+
+    calculateButton.addEventListener('click', calculate);
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') calculate();
+    });
+    document.querySelectorAll('[data-expr]').forEach(button => {
+      button.addEventListener('click', () => {
+        input.value = button.dataset.expr;
+        calculate();
+      });
+    });
+    document.getElementById('copy').addEventListener('click', async () => {
+      if (!plainResult) return;
+      try {
+        await navigator.clipboard.writeText(plainResult);
+        showStatus('结果已复制：' + plainResult, 'success');
+      } catch {
+        showStatus('复制失败，请手动选择结果复制。', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
