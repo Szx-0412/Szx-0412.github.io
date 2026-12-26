@@ -1,4 +1,4 @@
-const CACHE_NAME = 'song-offline-v2';
+const CACHE_NAME = 'song-offline-v1';
 const SONG_URL = new URL('song.mp3', self.registration.scope).href;
 const LYRICS_URL = new URL('lyrics.lrc', self.registration.scope).href;
 
@@ -26,7 +26,7 @@ async function prefetchSong() {
     await notifyClients('歌曲已缓存到本机，下次打开可离线播放。');
     return;
   }
-  await notifyClients('歌曲可立即播放，正在后台同步缓存整首歌曲；请保持页面打开…');
+  await notifyClients('正在后台缓存整首歌曲，请暂时保持页面打开…');
   try {
     const response = await fetch(SONG_URL, { cache: 'no-store' });
     if (!response.ok || response.status !== 200) throw new Error('歌曲下载响应异常：' + response.status);
