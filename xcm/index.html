@@ -18,7 +18,7 @@ video{display:block;width:100%;height:100%;max-width:1600px;object-fit:contain;b
 </head>
 <body>
 <main>
-<video controls playsinline preload="metadata">
+<video controls playsinline preload="auto">
 <source src="./video.mp4" type="video/mp4">
 浏览器不支持视频播放。
 </video>
@@ -28,7 +28,7 @@ video{display:block;width:100%;height:100%;max-width:1600px;object-fit:contain;b
 (() => {
   const status = document.getElementById('offlineStatus');
   const messages = {
-    caching: '正在下载视频以供离线观看…',
+    caching: '可立即播放，正在后台缓存视频…',
     cached: '视频已完整缓存，可离线观看',
     failed: '离线缓存失败，请保持联网后重试'
   };
