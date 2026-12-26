@@ -25,7 +25,7 @@ button{font:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 .disc-title{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#f2d27b;font-family:serif;font-size:clamp(17px,2.4vw,27px);letter-spacing:.22em;text-shadow:0 2px 12px #000}
 .lyrics-wrap{height:min(64vh,560px);overflow:hidden;position:relative;mask-image:linear-gradient(transparent 0%,#000 18%,#000 82%,transparent 100%)}
-.lyrics{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:25px;padding:45% 0;transition:transform .35s ease}
+.lyrics{position:absolute;left:0;right:0;top:0;transform:translateY(0);display:flex;flex-direction:column;align-items:center;gap:25px;padding:45% 0;transition:transform .35s ease}
 .line{width:100%;text-align:center;color:#77798b;font-size:clamp(15px,1.5vw,19px);line-height:1.75;letter-spacing:.06em;transition:color .25s,transform .25s,opacity .25s;opacity:.62}
 .line.active{color:#f8f3e7;opacity:1;transform:scale(1.035);font-size:clamp(19px,2vw,25px);font-weight:600}
 .char{color:inherit;transition:color .12s,text-shadow .12s}
@@ -134,8 +134,8 @@ audio{display:none}
       if(idx>=0){
         const el=rowEls[idx];el.classList.add('active');
         activeChars=[...el.children];lastChar=-1;
-        const top=el.offsetTop+el.offsetHeight/2-wrap.clientHeight/2;
-        lyricsEl.style.transform='translateY('+(-top)+'px)';
+        const shift=wrap.clientHeight/2-(el.offsetTop+el.offsetHeight/2);
+        lyricsEl.style.transform='translateY('+shift+'px)';
       }
     }
     if(idx<0)return;
