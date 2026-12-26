@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xcm-offline-v2';
+const CACHE_NAME = 'xcm-offline-v1';
 const PAGE_URL = new URL('./', self.registration.scope).href;
 const VIDEO_URL = new URL('video.mp4', self.registration.scope).href;
 
