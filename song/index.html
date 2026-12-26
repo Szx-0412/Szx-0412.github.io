@@ -200,7 +200,7 @@ audio{display:none}
     if(!rows.length)lyricsEl.innerHTML='<div class="error">歌词文件中没有可识别的时间戳。</div>';
   }).catch(err=>{lyricsEl.innerHTML='<div class="error">无法载入歌词，请确认 lyrics.lrc 与网页位于同一目录。</div>';console.error(err)});
 })();
-
+</script>
 <script>
 (() => {
   const status = document.getElementById('cacheStatus');
