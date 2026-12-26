@@ -11,10 +11,10 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{background:radial-gradient(ellipse at 50% 42%,#242033 0,#11121d 42%,#07080e 100%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#ffffff06 48%,transparent 75%);animation:glow 12s ease-in-out infinite alternate}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#ffffff06 48%,transparent 75%);}
 @keyframes glow{to{transform:translateX(5%);opacity:.5}}
 #app{height:100%;display:flex;flex-direction:column;position:relative}
-header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid #ffffff14;background:#08091080;backdrop-filter:blur(14px)}
+header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid #ffffff14;background:#08091080;backdrop-filter:none}
 .brand{font-size:13px;letter-spacing:.18em;color:#d9d3c4}.tabs{display:flex;gap:8px}
 button{font:inherit;color:inherit;border:1px solid #ffffff24;background:#ffffff0b;border-radius:999px;padding:9px 15px;cursor:pointer}
 button:hover,button.active{border-color:#e8ce7a88;background:#e8ce7a18;color:#ffe9a2}
@@ -60,14 +60,14 @@ footer{flex:none;padding:12px 22px 18px;background:#08091088;border-top:1px soli
 </footer>
 </div>
 <div id="notice"></div>
-<audio id="audio" preload="metadata" src="../song/song.mp3"></audio>
+<audio id="audio" preload="auto" src="../song/song.mp3"></audio>
 <script>
 const audio=document.querySelector('#audio');
 const track=document.querySelector('#lyricTrack');
 const lyricsBox=document.querySelector('#lyrics');
 const playBtn=document.querySelector('#play');
 const progress=document.querySelector('#progress');
-let lyricLines=[],active=-1,offset=0,rafStarted=false;
+let lyricLines=[],active=-1,lineElements=[],activeChars=null,lastCharIndex=-1,rafId=0,lastFrameTime=0;
 
 const fmt=t=>{if(!Number.isFinite(t))return'0:00';const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')};
 function parseLRC(source){
@@ -90,12 +90,16 @@ function parseLRC(source){
   return lines.sort((a,b)=>a.time-b.time);
 }
 function build(){
-  track.innerHTML='';
+  const fragment=document.createDocumentFragment();
+  lineElements=[];
   lyricLines.forEach((item,i)=>{
     const el=document.createElement('div');el.className='line';el.dataset.index=i;
     [...item.text].forEach(ch=>{const span=document.createElement('span');span.className='char pending';span.textContent=ch;el.appendChild(span)});
-    track.appendChild(el);
+    fragment.appendChild(el);
+    lineElements.push(el);
   });
+  track.replaceChildren(fragment);
+  active=-1;activeChars=null;lastCharIndex=-1;
 }
 async function loadLyrics(){
   try{
@@ -122,32 +126,56 @@ function render(t){
   const idx=currentIndex(t);
   if(idx<0)return;
   if(idx!==active){
+    if(active>=0)lineElements[active]?.classList.remove('active');
     active=idx;
-    document.querySelectorAll('.line').forEach((el,i)=>el.classList.toggle('active',i===idx));
-    const line=document.querySelectorAll('.line')[idx];
+    const line=lineElements[idx];
+    line?.classList.add('active');
     if(line){
       const target=lyricsBox.clientHeight/2-line.offsetTop-line.offsetHeight/2;
       track.style.transform='translateY('+target+'px)';
+      activeChars=line.children;
+      lastCharIndex=-1;
     }
   }
   const start=lyricLines[idx].time;
   const end=lyricLines[idx+1]?.time??(audio.duration||start+5);
-  const chars=[...lyricLines[idx].text];
+  const count=activeChars?.length||0;
+  if(!count)return;
   const fraction=Math.max(0,Math.min(.999,(t-start)/Math.max(.12,end-start)));
-  const pos=fraction*chars.length;
-  const lineEl=document.querySelectorAll('.line')[idx];
-  if(lineEl)[...lineEl.children].forEach((el,i)=>{
-    el.className='char '+(i<Math.floor(pos)?'done':i===Math.floor(pos)?'current':'pending');
-  });
+  const charIndex=Math.floor(fraction*count);
+  if(charIndex!==lastCharIndex){
+    for(let i=0;i<count;i++){
+      const state=i<charIndex?'done':i===charIndex?'current':'pending';
+      const cls='char '+state;
+      if(activeChars[i].className!==cls)activeChars[i].className=cls;
+    }
+    lastCharIndex=charIndex;
+  }
 }
-function tick(){
+function syncPlaybackUI(){
   if(audio.duration){
     render(audio.currentTime);
     progress.value=audio.currentTime/audio.duration*1000;
     document.querySelector('#currentTime').textContent=fmt(audio.currentTime);
     document.querySelector('#duration').textContent=fmt(audio.duration);
   }
-  requestAnimationFrame(tick);
+}
+function tick(now){
+  if(!audio.paused&&!audio.ended){
+    if(now-lastFrameTime>=33){
+      syncPlaybackUI();
+      lastFrameTime=now;
+    }
+    rafId=requestAnimationFrame(tick);
+  }else{
+    rafId=0;
+  }
+}
+function startAnimation(){
+  if(!rafId){lastFrameTime=0;rafId=requestAnimationFrame(tick)}
+}
+function stopAnimation(){
+  if(rafId){cancelAnimationFrame(rafId);rafId=0}
 }
 function jump(i){
   if(!lyricLines.length)return;
@@ -157,12 +185,15 @@ function jump(i){
 }
 audio.addEventListener('loadedmetadata',()=>{
   document.querySelector('#duration').textContent=fmt(audio.duration);
-  render(audio.currentTime);
+  syncPlaybackUI();
 });
-audio.addEventListener('play',()=>playBtn.textContent='Ⅱ 暂停');
-audio.addEventListener('pause',()=>playBtn.textContent='▶ 播放');
+audio.addEventListener('timeupdate',syncPlaybackUI);
+audio.addEventListener('seeked',syncPlaybackUI);
+audio.addEventListener('play',()=>{playBtn.textContent='Ⅱ 暂停';startAnimation()});
+audio.addEventListener('pause',()=>{playBtn.textContent='▶ 播放';stopAnimation();syncPlaybackUI()});
+audio.addEventListener('ended',stopAnimation);
 audio.addEventListener('error',()=>notify('音频加载失败，请检查 song/song.mp3'));
-playBtn.onclick=()=>audio.paused?audio.play():audio.pause();
+playBtn.onclick=()=>audio.paused?audio.play().catch(()=>notify('音频播放失败，请重新点击播放')):audio.pause();
 progress.oninput=()=>{if(audio.duration)audio.currentTime=progress.value/1000*audio.duration};
 document.querySelector('#prev').onclick=()=>jump(active-1);
 document.querySelector('#next').onclick=()=>jump(active+1);
@@ -193,7 +224,6 @@ document.querySelector('#videoTab').onclick=()=>{
   audio.pause();
 };
 loadLyrics();
-tick();
 </script>
 </body>
 </html>
