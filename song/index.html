@@ -23,7 +23,6 @@ button{font:inherit}
 .disc:before{content:"";position:absolute;inset:5%;border-radius:50%;border:1px solid #ffffff13}
 .disc:after{content:"";position:absolute;width:18%;aspect-ratio:1;border-radius:50%;left:41%;top:41%;background:radial-gradient(circle,#f1d78e 0 8%,#8c754b 9% 22%,#252431 23% 100%);box-shadow:0 0 22px #f1d27b25}
 @keyframes spin{to{transform:rotate(360deg)}}
-.disc-title{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#f2d27b;font-family:serif;font-size:clamp(17px,2.4vw,27px);letter-spacing:.22em;text-shadow:0 2px 12px #000}
 .lyrics-wrap{height:min(64vh,560px);overflow:hidden;position:relative;mask-image:linear-gradient(transparent 0%,#000 18%,#000 82%,transparent 100%)}
 .lyrics{position:absolute;left:0;right:0;top:0;transform:translateY(0);display:flex;flex-direction:column;align-items:center;gap:25px;padding:45% 0;transition:transform .35s ease}
 .line{width:100%;text-align:center;color:#77798b;font-size:clamp(15px,1.5vw,19px);line-height:1.75;letter-spacing:.06em;transition:color .25s,transform .25s,opacity .25s;opacity:.62}
@@ -63,7 +62,7 @@ audio{display:none}
 <div class="app">
   <header class="top"><div class="brand">MUSIC · KARAOKE</div><div class="mode">歌词同步播放</div></header>
   <main class="center">
-    <section class="cover" aria-label="唱片装饰"><div class="disc" id="disc"><div class="disc-title">十一年</div></div></section>
+    <section class="cover" aria-label="唱片装饰"><div class="disc" id="disc"></div></section>
     <section class="lyrics-wrap" id="lyricsWrap" aria-label="动态歌词"><div class="lyrics" id="lyrics"><div class="error">正在载入歌词…</div></div></section>
   </main>
   <section class="info"><div class="song-title">十一年</div><div class="artist">邱永传</div></section>
