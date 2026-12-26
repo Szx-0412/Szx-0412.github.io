@@ -7,7 +7,7 @@
 <title>十一年 · KTV 舞台</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080910'/%3E%3Cpath d='M18 15h7v34h-7zm13 0h7v34h-7zm13 0h7v34h-7z' fill='%23f6d875'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:dark;--gold:#f6d875;--muted:#858795}
+:root{color-scheme:dark;--gold:#f6d875}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{background:radial-gradient(ellipse at 50% 42%,#242033 0,#11121d 42%,#07080e 100%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -22,12 +22,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;j
 #songTitle{font-size:clamp(22px,3vw,34px);font-weight:500;letter-spacing:.16em;color:#f5e9c7;margin:0 0 5px}
 #artist{font-size:12px;letter-spacing:.28em;color:#a6a0ad;margin-bottom:clamp(16px,4vh,40px)}
 #lyrics{width:min(100%,1000px);height:min(64vh,620px);overflow:hidden;position:relative;mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
-#lyricTrack{position:absolute;left:0;right:0;top:50%;transform:translateY(0);transition:transform .35s ease}
+#lyricTrack{position:absolute;left:0;right:0;top:50%;transform:translateY(0);transition:transform .28s ease}
 .line{min-height:clamp(48px,7vh,72px);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 12px;font-size:clamp(19px,2.4vw,30px);font-weight:500;letter-spacing:.08em;color:#8e8b99;opacity:.34;transform:scale(.88);transition:opacity .25s,color .25s,transform .25s}
 .line.active{opacity:1;color:#fff;transform:scale(1.12);text-shadow:0 0 24px #f6d87530}
-.char{position:relative;display:inline-block;white-space:pre}
+.char{display:inline-block;white-space:pre}
 .char.done{color:var(--gold);text-shadow:0 0 14px #f6d87555}
-.char.current{color:#fff2b5;text-shadow:0 0 18px #f6d875; transform:scale(1.12)}
+.char.current{color:#fff2b5;text-shadow:0 0 18px #f6d875;transform:scale(1.12)}
 .char.pending{color:inherit}
 footer{flex:none;padding:12px 22px 18px;background:#08091088;border-top:1px solid #ffffff12}
 .controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
@@ -39,8 +39,8 @@ footer{flex:none;padding:12px 22px 18px;background:#08091088;border-top:1px soli
 .hint{color:#898896;font-size:11px;text-align:center;margin-top:9px}
 #videoPanel{display:none;position:absolute;inset:64px 0 0;background:#000;align-items:center;justify-content:center}
 #videoPanel video{width:100%;height:100%;object-fit:contain}
-#calibration{display:none;color:#f6d875;font-size:12px}
-#notice{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#161722eF;border:1px solid #ffffff22;border-radius:12px;padding:10px 15px;color:#ddd;font-size:12px;display:none}
+#status{color:#b9b6c1;font-size:12px;text-align:center;margin-top:12px}
+#notice{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#161722ef;border:1px solid #ffffff22;border-radius:12px;padding:10px 15px;color:#ddd;font-size:12px;display:none}
 @media(max-width:600px){header{padding:0 12px}.brand{font-size:10px}.tabs button{padding:8px 11px;font-size:12px}main{padding:18px 12px 8px}#lyrics{height:62vh}.line{min-height:54px}footer{padding:10px 8px 14px}}
 </style>
 </head>
@@ -50,102 +50,150 @@ footer{flex:none;padding:12px 22px 18px;background:#08091088;border-top:1px soli
 <main id="karaoke">
 <h1 id="songTitle">十一年</h1><div id="artist">邱永传</div>
 <section id="lyrics"><div id="lyricTrack"></div></section>
+<div id="status">正在读取动态歌词……</div>
 </main>
 <div id="videoPanel"><video id="video" controls playsinline preload="metadata"><source src="./video.mp4" type="video/mp4">浏览器不支持视频播放。</video></div>
 <footer id="footer">
 <div class="controls"><span class="time" id="currentTime">0:00</span><input id="progress" type="range" min="0" max="1000" value="0"><span class="time" id="duration">0:00</span></div>
-<div class="controls" style="margin-top:10px"><button id="prev">上一句</button><button id="play">▶ 播放</button><button id="next">下一句</button><button id="calibrate">校准当前句</button><button id="mark" style="display:none">标记本句起点</button></div>
-<div class="subcontrols"><span id="calibration">校准模式：播放到当前句第一个字开始时，按“标记本句起点”</span><button id="reset">重置估时</button><button id="save">保存校准</button></div>
-<div class="hint">空格：播放/暂停　← →：上一句/下一句　F：全屏　可拖动进度条定位</div>
+<div class="controls" style="margin-top:10px"><button id="prev">上一句</button><button id="play">▶ 播放</button><button id="next">下一句</button></div>
+<div class="subcontrols"><span class="hint">歌词时间来自 song/lyrics.lrc　·　空格：播放/暂停　← →：上一句/下一句　F：全屏</span></div>
 </footer>
 </div>
 <div id="notice"></div>
 <audio id="audio" preload="metadata" src="../song/song.mp3"></audio>
 <script>
-const lyricText = [
-"每一天都期待能和你见面",
-"你的爱是我曾经吸到肺里的烟",
-"剪不断那刻骨铭心的纠缠",
-"这是我改变不了的永远",
-"十一年是我最遥远的从前",
-"想起我刚看到你当初的第一眼",
-"那一天已藏在我的心里面",
-"把思念改变成信念",
-"爱还会不会重来",
-"手握着褪色的照片",
-"就算不能再续写前缘",
-"仍想回到十一年之前",
-"独自走在相识的地点",
-"往事再次划过了心弦",
-"如今的我丢了纯真的笑脸",
-"现在的你添了成熟容颜",
-"可是承诺已超过了期限",
-"让它埋藏苦涩的十一年",
-"是你是我理不清的相欠",
-"算了 爱在心里面",
-"你是否会为我的真爱而改变",
-"期待着回到我身边的一瞬间",
-"也多想再次走在相识的地点",
-"找回我 消失的爱恋",
-"十一年是我最遥远的从前",
-"想起我刚看到你当初的第一眼",
-"那一天已藏在我的心里面",
-"把思念改变成信念",
-"爱还会不会重来",
-"手握着褪色的照片",
-"就算不能再续写前缘",
-"仍想回到十一年之前",
-"我再找不到从前",
-"一瞬间看到你的脸",
-"就在半梦我半醒之间",
-"仿佛回到十一年之前"
-];
-const audio=document.querySelector('#audio'),track=document.querySelector('#lyricTrack'),lyricsBox=document.querySelector('#lyrics');
-const playBtn=document.querySelector('#play'),progress=document.querySelector('#progress');
-let starts=[],active=-1,calibrating=false,manual={};
-const saved=localStorage.getItem('shiyinian_karaoke_starts');
-if(saved){try{manual=JSON.parse(saved)}catch{}}
-const fmt=t=>{if(!Number.isFinite(t))return'0:00';let m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')};
-function build(){
- track.innerHTML='';
- lyricText.forEach((line,i)=>{const el=document.createElement('div');el.className='line';el.dataset.index=i;
- [...line].forEach(ch=>{const span=document.createElement('span');span.className='char pending';span.textContent=ch;el.appendChild(span)});
- track.appendChild(el)});
+const audio=document.querySelector('#audio');
+const track=document.querySelector('#lyricTrack');
+const lyricsBox=document.querySelector('#lyrics');
+const playBtn=document.querySelector('#play');
+const progress=document.querySelector('#progress');
+let lyricLines=[],active=-1,offset=0,rafStarted=false;
+
+const fmt=t=>{if(!Number.isFinite(t))return'0:00';const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')};
+function parseLRC(source){
+  const lines=[];
+  let globalOffset=0;
+  for(const raw of source.replace(/^\uFEFF/,'').split(/\r?\n/)){
+    const off=raw.match(/^\[offset:([+-]?\d+)\]/i);
+    if(off){globalOffset=Number(off[1])/1000;continue;}
+    const tags=[...raw.matchAll(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g)];
+    if(!tags.length)continue;
+    const lyric=raw.replace(/(?:\[\d{1,2}:\d{2}(?:\.\d{1,3})?\])+/g,'').trim();
+    if(!lyric||/^(词[:：]|曲[:：]|编曲[:：]|演唱[:：]|作词[:：]|作曲[:：])/.test(lyric))continue;
+    if(/^(十一年\s*[-—]|十一年$)/.test(lyric))continue;
+    for(const tag of tags){
+      const frac=(tag[3]||'0').padEnd(3,'0');
+      const time=Number(tag[1])*60+Number(tag[2])+Number(frac)/1000+globalOffset;
+      lines.push({time:Math.max(0,time),text:lyric});
+    }
+  }
+  return lines.sort((a,b)=>a.time-b.time);
 }
-function calcStarts(){
- const dur=audio.duration||255,begin=Math.min(8,dur*.035),end=Math.max(begin+1,dur-Math.min(7,dur*.03));
- const weights=lyricText.map(s=>[...s].length+2.5);
- const total=weights.reduce((a,b)=>a+b,0);let t=begin;
- starts=weights.map((w,i)=>{const v=manual[i]??t;t+=((end-begin)*w/total);return v});
- starts=starts.map((v,i)=>Math.max(0,Math.min(dur-.2,v)));
+function build(){
+  track.innerHTML='';
+  lyricLines.forEach((item,i)=>{
+    const el=document.createElement('div');el.className='line';el.dataset.index=i;
+    [...item.text].forEach(ch=>{const span=document.createElement('span');span.className='char pending';span.textContent=ch;el.appendChild(span)});
+    track.appendChild(el);
+  });
+}
+async function loadLyrics(){
+  try{
+    const response=await fetch('../song/lyrics.lrc',{cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const source=await response.text();
+    lyricLines=parseLRC(source);
+    if(!lyricLines.length)throw new Error('没有解析到带时间戳的歌词');
+    build();
+    document.querySelector('#status').textContent='已载入 '+lyricLines.length+' 行动态歌词';
+    if(audio.readyState>=1)render(audio.currentTime);
+  }catch(err){
+    document.querySelector('#status').textContent='歌词读取失败：请确认 song/lyrics.lrc 已上传，且通过网页地址访问。';
+    console.error(err);
+  }
+}
+function currentIndex(t){
+  let lo=0,hi=lyricLines.length-1,ans=-1;
+  while(lo<=hi){const mid=(lo+hi)>>1;if(lyricLines[mid].time<=t){ans=mid;lo=mid+1}else hi=mid-1}
+  return ans;
 }
 function render(t){
- if(!starts.length)return;
- let idx=0;for(let i=0;i<starts.length;i++){if(t>=starts[i])idx=i;else break}
- if(idx!==active){active=idx;document.querySelectorAll('.line').forEach((el,i)=>el.classList.toggle('active',i===idx));const line=document.querySelectorAll('.line')[idx];if(line){const target=lyricsBox.clientHeight/2-line.offsetTop-line.offsetHeight/2;track.style.transform='translateY('+target+'px)'}}
- const lineStart=starts[idx],nextStart=starts[idx+1]??(audio.duration||255);
- const chars=[...lyricText[idx]],lineEl=document.querySelectorAll('.line')[idx];
- const fraction=Math.max(0,Math.min(.999,(t-lineStart)/Math.max(.15,nextStart-lineStart)));
- const pos=fraction*chars.length;
- [...lineEl.children].forEach((el,i)=>{el.className='char '+(i<Math.floor(pos)?'done':i===Math.floor(pos)?'current':'pending')});
+  if(!lyricLines.length)return;
+  const idx=currentIndex(t);
+  if(idx<0)return;
+  if(idx!==active){
+    active=idx;
+    document.querySelectorAll('.line').forEach((el,i)=>el.classList.toggle('active',i===idx));
+    const line=document.querySelectorAll('.line')[idx];
+    if(line){
+      const target=lyricsBox.clientHeight/2-line.offsetTop-line.offsetHeight/2;
+      track.style.transform='translateY('+target+'px)';
+    }
+  }
+  const start=lyricLines[idx].time;
+  const end=lyricLines[idx+1]?.time??(audio.duration||start+5);
+  const chars=[...lyricLines[idx].text];
+  const fraction=Math.max(0,Math.min(.999,(t-start)/Math.max(.12,end-start)));
+  const pos=fraction*chars.length;
+  const lineEl=document.querySelectorAll('.line')[idx];
+  if(lineEl)[...lineEl.children].forEach((el,i)=>{
+    el.className='char '+(i<Math.floor(pos)?'done':i===Math.floor(pos)?'current':'pending');
+  });
 }
-function tick(){if(audio.duration){render(audio.currentTime);progress.value=audio.currentTime/audio.duration*1000;document.querySelector('#currentTime').textContent=fmt(audio.currentTime);document.querySelector('#duration').textContent=fmt(audio.duration)}requestAnimationFrame(tick)}
-audio.addEventListener('loadedmetadata',()=>{calcStarts();document.querySelector('#duration').textContent=fmt(audio.duration);render(0)});
-audio.addEventListener('play',()=>playBtn.textContent='Ⅱ 暂停');audio.addEventListener('pause',()=>playBtn.textContent='▶ 播放');
+function tick(){
+  if(audio.duration){
+    render(audio.currentTime);
+    progress.value=audio.currentTime/audio.duration*1000;
+    document.querySelector('#currentTime').textContent=fmt(audio.currentTime);
+    document.querySelector('#duration').textContent=fmt(audio.duration);
+  }
+  requestAnimationFrame(tick);
+}
+function jump(i){
+  if(!lyricLines.length)return;
+  const target=Math.max(0,Math.min(lyricLines.length-1,i));
+  audio.currentTime=lyricLines[target].time;
+  render(audio.currentTime);
+}
+audio.addEventListener('loadedmetadata',()=>{
+  document.querySelector('#duration').textContent=fmt(audio.duration);
+  render(audio.currentTime);
+});
+audio.addEventListener('play',()=>playBtn.textContent='Ⅱ 暂停');
+audio.addEventListener('pause',()=>playBtn.textContent='▶ 播放');
+audio.addEventListener('error',()=>notify('音频加载失败，请检查 song/song.mp3'));
 playBtn.onclick=()=>audio.paused?audio.play():audio.pause();
 progress.oninput=()=>{if(audio.duration)audio.currentTime=progress.value/1000*audio.duration};
-function jump(i){active=Math.max(0,Math.min(lyricText.length-1,i));audio.currentTime=starts[active]||0;render(audio.currentTime)}
-document.querySelector('#prev').onclick=()=>jump(active-1);document.querySelector('#next').onclick=()=>jump(active+1);
-document.querySelector('#calibrate').onclick=()=>{calibrating=!calibrating;document.querySelector('#calibration').style.display=calibrating?'inline':'none';document.querySelector('#mark').style.display=calibrating?'inline-block':'none';document.querySelector('#calibrate').classList.toggle('active',calibrating)};
-document.querySelector('#mark').onclick=()=>{if(active>=0){manual[active]=audio.currentTime;calcStarts();render(audio.currentTime);notify('已记录第 '+(active+1)+' 句起点')}}; 
-document.querySelector('#save').onclick=()=>{localStorage.setItem('shiyinian_karaoke_starts',JSON.stringify(manual));notify('校准时间已保存在本设备浏览器')};
-document.querySelector('#reset').onclick=()=>{manual={};localStorage.removeItem('shiyinian_karaoke_starts');calcStarts();render(audio.currentTime);notify('已恢复自动估时')};
-function notify(s){const n=document.querySelector('#notice');n.textContent=s;n.style.display='block';setTimeout(()=>n.style.display='none',2200)}
-document.addEventListener('keydown',e=>{if(e.target.matches('input,button'))return;if(e.code==='Space'){e.preventDefault();audio.paused?audio.play():audio.pause()}if(e.key==='ArrowLeft')jump(active-1);if(e.key==='ArrowRight')jump(active+1);if(e.key.toLowerCase()==='f')toggleFull()});
+document.querySelector('#prev').onclick=()=>jump(active-1);
+document.querySelector('#next').onclick=()=>jump(active+1);
+function notify(s){const n=document.querySelector('#notice');n.textContent=s;n.style.display='block';setTimeout(()=>n.style.display='none',2300)}
 function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
 document.querySelector('#full').onclick=toggleFull;
-document.querySelector('#lyricsTab').onclick=()=>{document.querySelector('#karaoke').style.display='';document.querySelector('#footer').style.display='';document.querySelector('#videoPanel').style.display='none';document.querySelector('#lyricsTab').classList.add('active');document.querySelector('#videoTab').classList.remove('active');document.querySelector('#video').pause()};
-document.querySelector('#videoTab').onclick=()=>{document.querySelector('#karaoke').style.display='none';document.querySelector('#footer').style.display='none';document.querySelector('#videoPanel').style.display='flex';document.querySelector('#videoTab').classList.add('active');document.querySelector('#lyricsTab').classList.remove('active');audio.pause()};
-build();tick();
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,button'))return;
+  if(e.code==='Space'){e.preventDefault();audio.paused?audio.play():audio.pause()}
+  if(e.key==='ArrowLeft')jump(active-1);
+  if(e.key==='ArrowRight')jump(active+1);
+  if(e.key.toLowerCase()==='f')toggleFull();
+});
+document.querySelector('#lyricsTab').onclick=()=>{
+  document.querySelector('#karaoke').style.display='';
+  document.querySelector('#footer').style.display='';
+  document.querySelector('#videoPanel').style.display='none';
+  document.querySelector('#lyricsTab').classList.add('active');
+  document.querySelector('#videoTab').classList.remove('active');
+  document.querySelector('#video').pause();
+};
+document.querySelector('#videoTab').onclick=()=>{
+  document.querySelector('#karaoke').style.display='none';
+  document.querySelector('#footer').style.display='none';
+  document.querySelector('#videoPanel').style.display='flex';
+  document.querySelector('#videoTab').classList.add('active');
+  document.querySelector('#lyricsTab').classList.remove('active');
+  audio.pause();
+};
+loadLyrics();
+tick();
 </script>
-</body></html>
+</body>
+</html>
