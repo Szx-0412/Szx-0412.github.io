@@ -1,45 +1,151 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>熊出没</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101018'/%3E%3Cpath d='M25 16a4 4 0 0 0-6 3.5v25a4 4 0 0 0 6 3.5l23-12.5a4 4 0 0 0 0-7z' fill='%23ffffff'/%3E%3C/svg%3E">
-  <style>
-    * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; }
-    body {
-      display: grid; place-items: center;
-      background: #000; color: #fff;
-      font-family: system-ui, sans-serif;
-    }
-    main { width: 100%; height: 100%; display: grid; place-items: center; }
-    video { display: block; width: 100%; height: 100%; object-fit: contain; }
-    #error { position: fixed; inset: auto 16px 16px; text-align: center; color: #ddd; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080910">
+<title>十一年 · KTV 舞台</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080910'/%3E%3Cpath d='M18 15h7v34h-7zm13 0h7v34h-7zm13 0h7v34h-7z' fill='%23f6d875'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--gold:#f6d875;--muted:#858795}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 42%,#242033 0,#11121d 42%,#07080e 100%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#ffffff06 48%,transparent 75%);animation:glow 12s ease-in-out infinite alternate}
+@keyframes glow{to{transform:translateX(5%);opacity:.5}}
+#app{height:100%;display:flex;flex-direction:column;position:relative}
+header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid #ffffff14;background:#08091080;backdrop-filter:blur(14px)}
+.brand{font-size:13px;letter-spacing:.18em;color:#d9d3c4}.tabs{display:flex;gap:8px}
+button{font:inherit;color:inherit;border:1px solid #ffffff24;background:#ffffff0b;border-radius:999px;padding:9px 15px;cursor:pointer}
+button:hover,button.active{border-color:#e8ce7a88;background:#e8ce7a18;color:#ffe9a2}
+main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 5vw 12px}
+#songTitle{font-size:clamp(22px,3vw,34px);font-weight:500;letter-spacing:.16em;color:#f5e9c7;margin:0 0 5px}
+#artist{font-size:12px;letter-spacing:.28em;color:#a6a0ad;margin-bottom:clamp(16px,4vh,40px)}
+#lyrics{width:min(100%,1000px);height:min(64vh,620px);overflow:hidden;position:relative;mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
+#lyricTrack{position:absolute;left:0;right:0;top:50%;transform:translateY(0);transition:transform .35s ease}
+.line{min-height:clamp(48px,7vh,72px);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 12px;font-size:clamp(19px,2.4vw,30px);font-weight:500;letter-spacing:.08em;color:#8e8b99;opacity:.34;transform:scale(.88);transition:opacity .25s,color .25s,transform .25s}
+.line.active{opacity:1;color:#fff;transform:scale(1.12);text-shadow:0 0 24px #f6d87530}
+.char{position:relative;display:inline-block;white-space:pre}
+.char.done{color:var(--gold);text-shadow:0 0 14px #f6d87555}
+.char.current{color:#fff2b5;text-shadow:0 0 18px #f6d875; transform:scale(1.12)}
+.char.pending{color:inherit}
+footer{flex:none;padding:12px 22px 18px;background:#08091088;border-top:1px solid #ffffff12}
+.controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+#play{font-size:15px;padding:11px 26px;background:#f2d578;color:#17151a;border:0;font-weight:700}
+#play:hover{background:#ffe9a2}
+#progress{width:min(720px,70vw);accent-color:var(--gold);cursor:pointer}
+.time{font-variant-numeric:tabular-nums;color:#b9b6c1;font-size:12px;min-width:42px}
+.subcontrols{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.hint{color:#898896;font-size:11px;text-align:center;margin-top:9px}
+#videoPanel{display:none;position:absolute;inset:64px 0 0;background:#000;align-items:center;justify-content:center}
+#videoPanel video{width:100%;height:100%;object-fit:contain}
+#calibration{display:none;color:#f6d875;font-size:12px}
+#notice{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#161722eF;border:1px solid #ffffff22;border-radius:12px;padding:10px 15px;color:#ddd;font-size:12px;display:none}
+@media(max-width:600px){header{padding:0 12px}.brand{font-size:10px}.tabs button{padding:8px 11px;font-size:12px}main{padding:18px 12px 8px}#lyrics{height:62vh}.line{min-height:54px}footer{padding:10px 8px 14px}}
+</style>
 </head>
 <body>
-  <main>
-    <video id="video" controls playsinline preload="metadata">
-      <source src="./video.mp4" type="video/mp4">
-      你的浏览器不支持 HTML5 视频播放。
-    </video>
-  </main>
-  <div id="error" hidden>视频加载失败。请确认 video.mp4 已上传到 xcm/ 目录。</div>
-  <script>
-    const video = document.getElementById('video');
-    const error = document.getElementById('error');
-    video.addEventListener('error', () => { error.hidden = false; });
-    document.addEventListener('keydown', (event) => {
-      if (event.code === 'Space' && event.target.tagName !== 'BUTTON') {
-        event.preventDefault();
-        if (video.paused) video.play(); else video.pause();
-      }
-      if (event.key.toLowerCase() === 'f') {
-        if (!document.fullscreenElement) video.requestFullscreen?.();
-        else document.exitFullscreen?.();
-      }
-    });
-  </script>
-</body>
-</html>
+<div id="app">
+<header><div class="brand">LIVE KARAOKE · 舞台歌词</div><nav class="tabs"><button id="lyricsTab" class="active">歌词模式</button><button id="videoTab">原视频</button><button id="full">全屏</button></nav></header>
+<main id="karaoke">
+<h1 id="songTitle">十一年</h1><div id="artist">邱永传</div>
+<section id="lyrics"><div id="lyricTrack"></div></section>
+</main>
+<div id="videoPanel"><video id="video" controls playsinline preload="metadata"><source src="./video.mp4" type="video/mp4">浏览器不支持视频播放。</video></div>
+<footer id="footer">
+<div class="controls"><span class="time" id="currentTime">0:00</span><input id="progress" type="range" min="0" max="1000" value="0"><span class="time" id="duration">0:00</span></div>
+<div class="controls" style="margin-top:10px"><button id="prev">上一句</button><button id="play">▶ 播放</button><button id="next">下一句</button><button id="calibrate">校准当前句</button><button id="mark" style="display:none">标记本句起点</button></div>
+<div class="subcontrols"><span id="calibration">校准模式：播放到当前句第一个字开始时，按“标记本句起点”</span><button id="reset">重置估时</button><button id="save">保存校准</button></div>
+<div class="hint">空格：播放/暂停　← →：上一句/下一句　F：全屏　可拖动进度条定位</div>
+</footer>
+</div>
+<div id="notice"></div>
+<audio id="audio" preload="metadata" src="../song/song.mp3"></audio>
+<script>
+const lyricText = [
+"每一天都期待能和你见面",
+"你的爱是我曾经吸到肺里的烟",
+"剪不断那刻骨铭心的纠缠",
+"这是我改变不了的永远",
+"十一年是我最遥远的从前",
+"想起我刚看到你当初的第一眼",
+"那一天已藏在我的心里面",
+"把思念改变成信念",
+"爱还会不会重来",
+"手握着褪色的照片",
+"就算不能再续写前缘",
+"仍想回到十一年之前",
+"独自走在相识的地点",
+"往事再次划过了心弦",
+"如今的我丢了纯真的笑脸",
+"现在的你添了成熟容颜",
+"可是承诺已超过了期限",
+"让它埋藏苦涩的十一年",
+"是你是我理不清的相欠",
+"算了 爱在心里面",
+"你是否会为我的真爱而改变",
+"期待着回到我身边的一瞬间",
+"也多想再次走在相识的地点",
+"找回我 消失的爱恋",
+"十一年是我最遥远的从前",
+"想起我刚看到你当初的第一眼",
+"那一天已藏在我的心里面",
+"把思念改变成信念",
+"爱还会不会重来",
+"手握着褪色的照片",
+"就算不能再续写前缘",
+"仍想回到十一年之前",
+"我再找不到从前",
+"一瞬间看到你的脸",
+"就在半梦我半醒之间",
+"仿佛回到十一年之前"
+];
+const audio=document.querySelector('#audio'),track=document.querySelector('#lyricTrack'),lyricsBox=document.querySelector('#lyrics');
+const playBtn=document.querySelector('#play'),progress=document.querySelector('#progress');
+let starts=[],active=-1,calibrating=false,manual={};
+const saved=localStorage.getItem('shiyinian_karaoke_starts');
+if(saved){try{manual=JSON.parse(saved)}catch{}}
+const fmt=t=>{if(!Number.isFinite(t))return'0:00';let m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')};
+function build(){
+ track.innerHTML='';
+ lyricText.forEach((line,i)=>{const el=document.createElement('div');el.className='line';el.dataset.index=i;
+ [...line].forEach(ch=>{const span=document.createElement('span');span.className='char pending';span.textContent=ch;el.appendChild(span)});
+ track.appendChild(el)});
+}
+function calcStarts(){
+ const dur=audio.duration||255,begin=Math.min(8,dur*.035),end=Math.max(begin+1,dur-Math.min(7,dur*.03));
+ const weights=lyricText.map(s=>[...s].length+2.5);
+ const total=weights.reduce((a,b)=>a+b,0);let t=begin;
+ starts=weights.map((w,i)=>{const v=manual[i]??t;t+=((end-begin)*w/total);return v});
+ starts=starts.map((v,i)=>Math.max(0,Math.min(dur-.2,v)));
+}
+function render(t){
+ if(!starts.length)return;
+ let idx=0;for(let i=0;i<starts.length;i++){if(t>=starts[i])idx=i;else break}
+ if(idx!==active){active=idx;document.querySelectorAll('.line').forEach((el,i)=>el.classList.toggle('active',i===idx));const line=document.querySelectorAll('.line')[idx];if(line){const target=lyricsBox.clientHeight/2-line.offsetTop-line.offsetHeight/2;track.style.transform='translateY('+target+'px)'}}
+ const lineStart=starts[idx],nextStart=starts[idx+1]??(audio.duration||255);
+ const chars=[...lyricText[idx]],lineEl=document.querySelectorAll('.line')[idx];
+ const fraction=Math.max(0,Math.min(.999,(t-lineStart)/Math.max(.15,nextStart-lineStart)));
+ const pos=fraction*chars.length;
+ [...lineEl.children].forEach((el,i)=>{el.className='char '+(i<Math.floor(pos)?'done':i===Math.floor(pos)?'current':'pending')});
+}
+function tick(){if(audio.duration){render(audio.currentTime);progress.value=audio.currentTime/audio.duration*1000;document.querySelector('#currentTime').textContent=fmt(audio.currentTime);document.querySelector('#duration').textContent=fmt(audio.duration)}requestAnimationFrame(tick)}
+audio.addEventListener('loadedmetadata',()=>{calcStarts();document.querySelector('#duration').textContent=fmt(audio.duration);render(0)});
+audio.addEventListener('play',()=>playBtn.textContent='Ⅱ 暂停');audio.addEventListener('pause',()=>playBtn.textContent='▶ 播放');
+playBtn.onclick=()=>audio.paused?audio.play():audio.pause();
+progress.oninput=()=>{if(audio.duration)audio.currentTime=progress.value/1000*audio.duration};
+function jump(i){active=Math.max(0,Math.min(lyricText.length-1,i));audio.currentTime=starts[active]||0;render(audio.currentTime)}
+document.querySelector('#prev').onclick=()=>jump(active-1);document.querySelector('#next').onclick=()=>jump(active+1);
+document.querySelector('#calibrate').onclick=()=>{calibrating=!calibrating;document.querySelector('#calibration').style.display=calibrating?'inline':'none';document.querySelector('#mark').style.display=calibrating?'inline-block':'none';document.querySelector('#calibrate').classList.toggle('active',calibrating)};
+document.querySelector('#mark').onclick=()=>{if(active>=0){manual[active]=audio.currentTime;calcStarts();render(audio.currentTime);notify('已记录第 '+(active+1)+' 句起点')}}; 
+document.querySelector('#save').onclick=()=>{localStorage.setItem('shiyinian_karaoke_starts',JSON.stringify(manual));notify('校准时间已保存在本设备浏览器')};
+document.querySelector('#reset').onclick=()=>{manual={};localStorage.removeItem('shiyinian_karaoke_starts');calcStarts();render(audio.currentTime);notify('已恢复自动估时')};
+function notify(s){const n=document.querySelector('#notice');n.textContent=s;n.style.display='block';setTimeout(()=>n.style.display='none',2200)}
+document.addEventListener('keydown',e=>{if(e.target.matches('input,button'))return;if(e.code==='Space'){e.preventDefault();audio.paused?audio.play():audio.pause()}if(e.key==='ArrowLeft')jump(active-1);if(e.key==='ArrowRight')jump(active+1);if(e.key.toLowerCase()==='f')toggleFull()});
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+document.querySelector('#full').onclick=toggleFull;
+document.querySelector('#lyricsTab').onclick=()=>{document.querySelector('#karaoke').style.display='';document.querySelector('#footer').style.display='';document.querySelector('#videoPanel').style.display='none';document.querySelector('#lyricsTab').classList.add('active');document.querySelector('#videoTab').classList.remove('active');document.querySelector('#video').pause()};
+document.querySelector('#videoTab').onclick=()=>{document.querySelector('#karaoke').style.display='none';document.querySelector('#footer').style.display='none';document.querySelector('#videoPanel').style.display='flex';document.querySelector('#videoTab').classList.add('active');document.querySelector('#lyricsTab').classList.remove('active');audio.pause()};
+build();tick();
+</script>
+</body></html>
