@@ -42,8 +42,15 @@ async function prefetchVideo() {
 }
 
 self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'PREFETCH_XCM_VIDEO') {
+  if (!event.data) return;
+  if (event.data.type === 'SAVE_XCM_VIDEO') {
     event.waitUntil(prefetchVideo());
+  } else if (event.data.type === 'CHECK_XCM_CACHE') {
+    event.waitUntil((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const existing = await cache.match(VIDEO_URL);
+      await notifyClients({ type: 'XCM_CACHE_STATUS', status: existing ? 'cached' : 'ready' });
+    })());
   }
 });
 
