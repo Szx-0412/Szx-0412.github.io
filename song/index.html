@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a12">
+<title>十一年 · 邱永传</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23090a12'/%3E%3Cpath d='M25 15v34l27-17z' fill='%23f5d477'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--gold:#f2d27b;--muted:#77798b;--panel:rgba(255,255,255,.055)}
+*{box-sizing:border-box}
+html,body{width:100%;min-height:100%;margin:0}
+body{min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 50% 12%,#24243a 0,#11121e 42%,#080910 100%);color:#f7f4ed;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+button{font:inherit}
+.app{width:min(1100px,100%);height:100vh;margin:auto;padding:28px 30px 22px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:12px;letter-spacing:.28em;color:#a6a4ad}
+.mode{font-size:12px;color:#a6a4ad;border:1px solid #ffffff20;border-radius:99px;padding:7px 12px}
+.center{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.85fr);align-items:center;gap:5vw}
+.cover{display:flex;align-items:center;justify-content:center}
+.disc{width:min( min(34vw,390px),52vh);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle,#171824 0 12%,#2b2c39 12.5% 13%,#11121b 13.5% 30%,#272835 30.5% 31%,#11121b 31.5% 58%,#242532 58.5% 59%,#10111a 60%);box-shadow:0 30px 90px #0009,inset 0 0 45px #0008;animation:spin 18s linear infinite;animation-play-state:paused}
+.disc.playing{animation-play-state:running}
+.disc:before{content:"";position:absolute;inset:5%;border-radius:50%;border:1px solid #ffffff13}
+.disc:after{content:"";position:absolute;width:18%;aspect-ratio:1;border-radius:50%;left:41%;top:41%;background:radial-gradient(circle,#f1d78e 0 8%,#8c754b 9% 22%,#252431 23% 100%);box-shadow:0 0 22px #f1d27b25}
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc-title{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#f2d27b;font-family:serif;font-size:clamp(17px,2.4vw,27px);letter-spacing:.22em;text-shadow:0 2px 12px #000}
+.lyrics-wrap{height:min(64vh,560px);overflow:hidden;position:relative;mask-image:linear-gradient(transparent 0%,#000 18%,#000 82%,transparent 100%)}
+.lyrics{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:25px;padding:45% 0;transition:transform .35s ease}
+.line{width:100%;text-align:center;color:#77798b;font-size:clamp(15px,1.5vw,19px);line-height:1.75;letter-spacing:.06em;transition:color .25s,transform .25s,opacity .25s;opacity:.62}
+.line.active{color:#f8f3e7;opacity:1;transform:scale(1.035);font-size:clamp(19px,2vw,25px);font-weight:600}
+.char{color:inherit;transition:color .12s,text-shadow .12s}
+.char.done{color:var(--gold);text-shadow:0 0 15px #f2d27b55}
+.info{text-align:center;margin:0 0 20px}
+.song-title{font-family:Georgia,"Noto Serif SC",serif;font-size:clamp(25px,3vw,36px);letter-spacing:.12em}
+.artist{margin-top:8px;color:#a3a2ad;font-size:13px;letter-spacing:.16em}
+.player{width:min(760px,100%);margin:0 auto}
+.time-row{display:flex;justify-content:space-between;color:#9293a0;font-variant-numeric:tabular-nums;font-size:12px;margin-bottom:9px}
+input[type=range]{width:100%;height:4px;margin:0;accent-color:var(--gold);cursor:pointer}
+.controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:18px}
+.ctrl{border:0;background:transparent;color:#c9c7ce;cursor:pointer;padding:9px;border-radius:50%;display:grid;place-items:center}
+.ctrl:hover{color:#fff;background:#ffffff12}
+.ctrl svg{width:21px;height:21px;fill:currentColor}
+.play{width:58px;height:58px;background:var(--gold);color:#191821;box-shadow:0 6px 25px #f2d27b30}
+.play:hover{background:#ffe49a;color:#191821}
+.play svg{width:24px;height:24px}
+.hint{text-align:center;color:#626474;font-size:11px;margin-top:17px;letter-spacing:.08em}
+audio{display:none}
+.error{color:#e9a6a6;text-align:center;font-size:13px;padding:20px}
+@media(max-width:700px){
+ .app{padding:18px 18px 16px}
+ .center{grid-template-columns:1fr;grid-template-rows:minmax(130px,26vh) minmax(0,1fr);gap:10px}
+ .disc{width:min(29vh,220px)}
+ .lyrics-wrap{height:100%;min-height:230px}
+ .lyrics{gap:17px}
+ .info{margin-bottom:13px}
+ .controls{gap:15px;margin-top:14px}
+ .play{width:52px;height:52px}
+}
+@media(max-height:650px) and (min-width:701px){.app{padding-top:14px;padding-bottom:12px}.disc{width:min(29vw,280px)}.lyrics-wrap{height:52vh}.line{gap:12px}.info{margin-bottom:8px}.controls{margin-top:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div class="brand">MUSIC · KARAOKE</div><div class="mode">歌词同步播放</div></header>
+  <main class="center">
+    <section class="cover" aria-label="唱片装饰"><div class="disc" id="disc"><div class="disc-title">十一年</div></div></section>
+    <section class="lyrics-wrap" id="lyricsWrap" aria-label="动态歌词"><div class="lyrics" id="lyrics"><div class="error">正在载入歌词…</div></div></section>
+  </main>
+  <section class="info"><div class="song-title">十一年</div><div class="artist">邱永传</div></section>
+  <section class="player">
+    <div class="time-row"><span id="currentTime">00:00</span><span id="duration">00:00</span></div>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+    <div class="controls">
+      <button class="ctrl" id="prev" title="上一句" aria-label="上一句"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm13 0v14L8 12z"/></svg></button>
+      <button class="ctrl play" id="play" title="播放" aria-label="播放"><svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="ctrl" id="next" title="下一句" aria-label="下一句"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l11-7z"/></svg></button>
+      <button class="ctrl" id="fullscreen" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+    </div>
+    <div class="hint">空格 播放 / 暂停　　← → 上一句 / 下一句　　F 全屏</div>
+  </section>
+  <audio id="audio" preload="auto" src="./song.mp3"></audio>
+</div>
+<script>
+(() => {
+  const audio=document.getElementById('audio');
+  const lyricsEl=document.getElementById('lyrics');
+  const wrap=document.getElementById('lyricsWrap');
+  const playBtn=document.getElementById('play');
+  const playIcon=document.getElementById('playIcon');
+  const seek=document.getElementById('seek');
+  const currentTimeEl=document.getElementById('currentTime');
+  const durationEl=document.getElementById('duration');
+  const disc=document.getElementById('disc');
+  let rows=[],rowEls=[],activeChars=[],activeIndex=-1,lastChar=-1,raf=0,lastPaint=0,seeking=false;
+
+  const fmt=t=>{if(!Number.isFinite(t)||t<0)t=0;const m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  function parseLRC(source){
+    let offset=0,parsed=[];
+    for(const raw of source.replace(/^\uFEFF/,'').split(/\r?\n/)){
+      const off=raw.match(/^\[offset:([+-]?\d+)\]/i);
+      if(off){offset=Number(off[1])/1000;continue}
+      const matches=[...raw.matchAll(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g)];
+      if(!matches.length)continue;
+      const lyric=raw.replace(/\[[^\]]+\]/g,'').trim();
+      if(!lyric)continue;
+      for(const m of matches){
+        const fraction=m[3]?(Number('0.'+m[3])):0;
+        parsed.push({time:Math.max(0,Number(m[1])*60+Number(m[2])+fraction+offset),text:lyric});
+      }
+    }
+    return parsed.sort((a,b)=>a.time-b.time);
+  }
+  function build(){
+    lyricsEl.replaceChildren();
+    rowEls=rows.map((row,i)=>{
+      const el=document.createElement('div');el.className='line';
+      const chars=[...row.text];
+      for(const ch of chars){const span=document.createElement('span');span.className='char';span.textContent=ch;el.appendChild(span)}
+      el.dataset.index=i;lyricsEl.appendChild(el);return el;
+    });
+  }
+  function locate(t){
+    let lo=0,hi=rows.length-1,ans=-1;
+    while(lo<=hi){const mid=(lo+hi)>>1;if(rows[mid].time<=t){ans=mid;lo=mid+1}else hi=mid-1}
+    return ans;
+  }
+  function render(t){
+    if(!rows.length)return;
+    const idx=locate(t);
+    if(idx!==activeIndex){
+      if(activeIndex>=0)rowEls[activeIndex].classList.remove('active');
+      activeIndex=idx;activeChars=[];
+      if(idx>=0){
+        const el=rowEls[idx];el.classList.add('active');
+        activeChars=[...el.children];lastChar=-1;
+        const top=el.offsetTop+el.offsetHeight/2-wrap.clientHeight/2;
+        lyricsEl.style.transform='translateY('+(-top)+'px)';
+      }
+    }
+    if(idx<0)return;
+    const start=rows[idx].time;
+    const end=idx+1<rows.length?rows[idx+1].time:(Number.isFinite(audio.duration)?audio.duration:start+5);
+    const p=Math.max(0,Math.min(1,(t-start)/Math.max(.05,end-start)));
+    const charIndex=Math.min(activeChars.length-1,Math.floor(p*activeChars.length));
+    if(charIndex!==lastChar){
+      for(let i=0;i<activeChars.length;i++)activeChars[i].classList.toggle('done',i<=charIndex);
+      lastChar=charIndex;
+    }
+  }
+  function paint(){
+    const t=audio.currentTime||0;
+    currentTimeEl.textContent=fmt(t);
+    if(!seeking&&Number.isFinite(audio.duration)&&audio.duration>0)seek.value=String(Math.round(t/audio.duration*1000));
+    render(t);
+  }
+  function tick(now){
+    raf=0;if(audio.paused||audio.ended)return;
+    if(now-lastPaint>=33){paint();lastPaint=now}
+    raf=requestAnimationFrame(tick);
+  }
+  function startRAF(){if(!raf){lastPaint=0;raf=requestAnimationFrame(tick)}}
+  function stopRAF(){if(raf){cancelAnimationFrame(raf);raf=0}}
+  function setPlaying(on){
+    disc.classList.toggle('playing',on);
+    playIcon.innerHTML=on?'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
+    playBtn.title=on?'暂停':'播放';playBtn.setAttribute('aria-label',on?'暂停':'播放');
+    if(on)startRAF();else stopRAF();
+  }
+  async function togglePlay(){
+    if(audio.paused){try{await audio.play()}catch(e){currentTimeEl.textContent='播放失败';console.error(e)}}
+    else audio.pause();
+  }
+  function jumpToRow(i){
+    if(!rows.length)return;
+    i=Math.max(0,Math.min(rows.length-1,i));
+    audio.currentTime=rows[i].time;paint();
+  }
+  playBtn.addEventListener('click',togglePlay);
+  document.getElementById('prev').addEventListener('click',()=>jumpToRow(locate(audio.currentTime)-1));
+  document.getElementById('next').addEventListener('click',()=>jumpToRow(locate(audio.currentTime)+1));
+  document.getElementById('fullscreen').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
+  seek.addEventListener('input',()=>{seeking=true;if(Number.isFinite(audio.duration))currentTimeEl.textContent=fmt(Number(seek.value)/1000*audio.duration)});
+  seek.addEventListener('change',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value)/1000*audio.duration;seeking=false;paint()});
+  audio.addEventListener('play',()=>setPlaying(true));
+  audio.addEventListener('pause',()=>{setPlaying(false);paint()});
+  audio.addEventListener('ended',()=>{setPlaying(false);paint()});
+  audio.addEventListener('timeupdate',paint);
+  audio.addEventListener('seeked',paint);
+  audio.addEventListener('loadedmetadata',()=>{durationEl.textContent=fmt(audio.duration);paint()});
+  document.addEventListener('keydown',e=>{
+    if(e.target.matches('input,textarea,button'))return;
+    if(e.code==='Space'){e.preventDefault();togglePlay()}
+    else if(e.key==='ArrowLeft')jumpToRow(locate(audio.currentTime)-1);
+    else if(e.key==='ArrowRight')jumpToRow(locate(audio.currentTime)+1);
+    else if(e.key.toLowerCase()==='f'){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+  });
+  fetch('./lyrics.lrc').then(r=>{if(!r.ok)throw new Error('歌词文件加载失败');return r.text()}).then(text=>{
+    rows=parseLRC(text);build();paint();
+    if(!rows.length)lyricsEl.innerHTML='<div class="error">歌词文件中没有可识别的时间戳。</div>';
+  }).catch(err=>{lyricsEl.innerHTML='<div class="error">无法载入歌词，请确认 lyrics.lrc 与网页位于同一目录。</div>';console.error(err)});
+})();
+</script>
+</body>
+</html>
