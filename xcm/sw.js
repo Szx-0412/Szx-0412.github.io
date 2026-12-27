@@ -43,7 +43,7 @@ async function prefetchVideo() {
 
 self.addEventListener('message', event => {
   if (!event.data) return;
-  if (event.data.type === 'SAVE_XCM_VIDEO') {
+  if (event.data.type === 'PREFETCH_XCM_VIDEO') {
     event.waitUntil(prefetchVideo());
   } else if (event.data.type === 'CHECK_XCM_CACHE') {
     event.waitUntil((async () => {
