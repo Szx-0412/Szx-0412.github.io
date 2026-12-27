@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xcm-offline-v1';
+const CACHE_NAME = 'xcm-offline-v2';
 const PAGE_URL = new URL('./', self.registration.scope).href;
 const VIDEO_URL = new URL('video.mp4', self.registration.scope).href;
 
@@ -54,31 +54,59 @@ self.addEventListener('message', event => {
   }
 });
 
-function rangeResponse(request, response) {
+async function rangeResponse(request, response) {
   const range = request.headers.get('Range');
   if (!range) return response;
-  const bytes = response.clone().arrayBuffer();
-  return bytes.then(buffer => {
-    const size = buffer.byteLength;
-    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
-    if (!match) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
-    let start, end;
-    if (match[1] === '') {
-      const suffix = Number(match[2]);
-      if (!suffix) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
-      start = Math.max(size - suffix, 0);
-      end = size - 1;
-    } else {
-      start = Number(match[1]);
-      end = match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+
+  // Cache Storage stores the complete 200 response. Slice it as a Blob so
+  // range requests receive a standards-compliant 206 response.
+  const blob = await response.blob();
+  const size = blob.size;
+  const match = /^bytes=(\\d*)-(\\d*)$/.exec(range.trim());
+
+  if (!match || (!match[1] && !match[2])) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': 'bytes */' + size, 'Accept-Ranges': 'bytes' }
+    });
+  }
+
+  let start, end;
+  if (match[1] === '') {
+    const suffixLength = Number(match[2]);
+    if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) {
+      return new Response(null, {
+        status: 416,
+        headers: { 'Content-Range': 'bytes */' + size, 'Accept-Ranges': 'bytes' }
+      });
     }
-    if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
-    const headers = new Headers(response.headers);
-    headers.set('Content-Type', response.headers.get('Content-Type') || 'video/mp4');
-    headers.set('Accept-Ranges', 'bytes');
-    headers.set('Content-Length', String(end - start + 1));
-    headers.set('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
-    return new Response(buffer.slice(start, end + 1), { status: 206, statusText: 'Partial Content', headers });
+    start = Math.max(size - suffixLength, 0);
+    end = size - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] === '' ? size - 1 : Number(match[2]);
+    end = Math.min(end, size - 1);
+  }
+
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+      start < 0 || start >= size || start > end) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': 'bytes */' + size, 'Accept-Ranges': 'bytes' }
+    });
+  }
+
+  const chunk = blob.slice(start, end + 1, 'video/mp4');
+  const headers = new Headers();
+  headers.set('Content-Type', 'video/mp4');
+  headers.set('Accept-Ranges', 'bytes');
+  headers.set('Content-Length', String(chunk.size));
+  headers.set('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+
+  return new Response(chunk, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers
   });
 }
 
