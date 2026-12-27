@@ -23,30 +23,20 @@ video{display:block;width:100%;height:100%;max-width:1600px;object-fit:contain;b
 浏览器不支持视频播放。
 </video>
 </main>
-<div id="offlineStatus" role="status" aria-live="polite">完整播放一次后将自动保存，之后可离线观看</div>
+<div id="offlineStatus" role="status" aria-live="polite">正在检查离线缓存…</div>
 <script>
 (() => {
   const status = document.getElementById('offlineStatus');
   const messages = {
-    caching: '正在保存完整视频，以供离线观看…',
+    caching: '正在联网下载视频，以供离线观看…',
     cached: '视频已完整缓存，可离线观看',
     failed: '离线缓存失败，请保持联网后重试',
-    ready: '完整播放一次后将自动保存，之后可离线观看'
+    ready: '正在准备离线缓存…'
   };
   if (!('serviceWorker' in navigator)) {
     status.textContent = '此浏览器不支持离线缓存';
     return;
   }
-  const video = document.querySelector('video');
-  video.addEventListener('ended', () => {
-    navigator.serviceWorker.ready.then(registration => {
-      const worker = registration.active || navigator.serviceWorker.controller;
-      if (worker) worker.postMessage({ type: 'SAVE_XCM_VIDEO' });
-      else status.textContent = '播放完成；请保持联网并刷新页面以保存离线视频';
-    }).catch(() => {
-      status.textContent = '播放完成；离线缓存服务暂不可用';
-    });
-  });
   navigator.serviceWorker.addEventListener('message', event => {
     const data = event.data;
     if (data && data.type === 'XCM_CACHE_STATUS' && messages[data.status]) {
@@ -55,7 +45,7 @@ video{display:block;width:100%;height:100%;max-width:1600px;object-fit:contain;b
   });
   navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(registration => {
     const worker = registration.active || navigator.serviceWorker.controller;
-    if (worker) worker.postMessage({ type: 'CHECK_XCM_CACHE' });
+    if (worker) worker.postMessage({ type: 'PREFETCH_XCM_VIDEO' });
     else status.textContent = '离线缓存服务正在启动，请刷新页面';
   }).catch(() => {
     status.textContent = '离线缓存启动失败，请检查网络';
